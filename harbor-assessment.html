@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relationship Health Assessment — The Harbor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FAF7F2;
+  --warm-white: #FDFCFA;
+  --ink: #1C1A17;
+  --ink-mid: #4A4640;
+  --ink-light: #8A837A;
+  --accent: #8B6B4A;
+  --accent-light: #C4A882;
+  --accent-pale: #F0E8DC;
+  --teal: #4A7B6F;
+  --coral: #C4614A;
+  --coral-pale: #FAE8E4;
+  --border: rgba(28,26,23,0.12);
+  --radius: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+/* SCREENS */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ── LANDING ── */
+#landing {
+  background: var(--warm-white);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+.landing-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.6rem, 6vw, 4.2rem);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  max-width: 660px;
+}
+.landing-title em { font-style: italic; color: var(--accent); }
+.landing-sub {
+  font-size: 15px;
+  color: var(--ink-mid);
+  line-height: 1.75;
+  max-width: 460px;
+  margin: 0 auto 2.5rem;
+  font-weight: 300;
+}
+.divider-line { width: 40px; height: 1px; background: var(--accent-light); margin: 0 auto 2.5rem; }
+.meta-row { display: flex; gap: 2.5rem; justify-content: center; margin-bottom: 3rem; flex-wrap: wrap; }
+.meta-item { text-align: center; }
+.meta-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--accent);
+  line-height: 1;
+}
+.meta-label { font-size: 11px; color: var(--ink-light); margin-top: 3px; letter-spacing: 0.05em; }
+.btn-primary {
+  background: var(--ink);
+  color: var(--warm-white);
+  border: none;
+  border-radius: 6px;
+  padding: 14px 38px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.2s;
+  display: inline-block;
+}
+.btn-primary:hover { background: var(--accent); }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.disclaimer {
+  font-size: 11px;
+  color: var(--ink-light);
+  margin-top: 1.5rem;
+  max-width: 420px;
+  line-height: 1.65;
+}
+
+/* ── WHO SCREEN ── */
+#who-screen {
+  background: var(--warm-white);
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+.who-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  margin-bottom: 0.4rem;
+}
+.who-sub { font-size: 14px; color: var(--ink-mid); margin-bottom: 2.5rem; font-weight: 300; }
+.who-cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+.who-card {
+  background: var(--cream);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 2.2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 155px;
+  user-select: none;
+}
+.who-card:hover { border-color: var(--accent-light); }
+.who-card.selected { border-color: var(--accent); background: var(--accent-pale); }
+.who-card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  margin-bottom: 4px;
+  pointer-events: none;
+}
+.who-card-sub { font-size: 12px; color: var(--ink-light); pointer-events: none; }
+.name-wrap { margin-bottom: 2rem; }
+.name-wrap label {
+  font-size: 11px;
+  color: var(--ink-mid);
+  display: block;
+  margin-bottom: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.name-input {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 11px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  background: var(--warm-white);
+  color: var(--ink);
+  width: 280px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.name-input:focus { border-color: var(--accent); }
+
+/* ── ASSESSMENT ── */
+#assessment-screen { background: var(--cream); padding: 0; }
+.a-header {
+  background: var(--warm-white);
+  border-bottom: 1px solid var(--border);
+  padding: 1rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 1rem;
+}
+.a-header-title { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 400; flex-shrink: 0; }
+.prog-wrap { flex: 1; max-width: 180px; }
+.prog-bg { background: var(--accent-pale); border-radius: 3px; height: 4px; }
+.prog-fill { background: var(--accent); border-radius: 3px; height: 4px; width: 0%; transition: width 0.4s ease; }
+.prog-text { font-size: 11px; color: var(--ink-light); margin-top: 4px; text-align: right; }
+.a-body { max-width: 660px; margin: 0 auto; padding: 2.5rem 1.5rem 5rem; }
+.dim-section { margin-bottom: 2.5rem; }
+.dim-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+.q-card {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.4rem 1.2rem;
+  margin-bottom: 10px;
+  transition: border-color 0.15s;
+}
+.q-card.answered { border-color: rgba(139,107,74,0.35); }
+.q-meta { font-size: 11px; color: var(--ink-light); margin-bottom: 6px; font-weight: 500; letter-spacing: 0.04em; }
+.q-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.12rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink);
+  margin-bottom: 1.1rem;
+}
+.scale-container { display: flex; flex-direction: column; gap: 5px; }
+.scale-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.scale-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--cream);
+  color: var(--ink-mid);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  flex-shrink: 0;
+  /* Critical: prevent any event issues */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.scale-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-pale); }
+.scale-btn.selected { background: var(--accent) !important; border-color: var(--accent) !important; color: white !important; }
+.scale-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-light);
+  padding: 0 4px;
+  max-width: 220px;
+}
+.followup-wrap { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.followup-label { font-size: 12px; color: var(--ink-mid); margin-bottom: 6px; font-style: italic; line-height: 1.5; }
+.followup-ta {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--cream);
+  resize: vertical;
+  outline: none;
+  line-height: 1.6;
+  min-height: 70px;
+  transition: border-color 0.2s;
+}
+.followup-ta:focus { border-color: var(--accent); }
+.submit-wrap { text-align: center; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+.submit-note { font-size: 13px; color: var(--ink-light); margin-bottom: 1.5rem; }
+
+/* ── WAITING ── */
+#waiting-screen {
+  background: var(--warm-white);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+}
+.waiting-icon { font-size: 2.5rem; margin-bottom: 1.5rem; color: var(--accent); }
+.waiting-title { font-family: 'Cormorant Garamond', serif; font-size: 2.2rem; font-weight: 300; margin-bottom: 1rem; }
+.waiting-sub { font-size: 14px; color: var(--ink-mid); max-width: 400px; line-height: 1.75; margin-bottom: 2.5rem; font-weight: 300; }
+
+/* ── GENERATING ── */
+#generating-screen {
+  background: var(--warm-white);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 2rem;
+}
+.gen-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; margin-bottom: 0.75rem; }
+.gen-sub { font-size: 14px; color: var(--ink-mid); margin-bottom: 2rem; font-weight: 300; }
+.dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 1.5rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1.4s ease-in-out infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,80%,100%{opacity:0.3;transform:scale(0.8)} 40%{opacity:1;transform:scale(1)} }
+.gen-steps { text-align: left; max-width: 300px; margin: 0 auto; }
+.gen-step { font-size: 12px; color: var(--ink-light); padding: 5px 0; display: flex; align-items: center; gap: 8px; transition: color 0.3s; }
+.gen-step.done { color: var(--teal); }
+.gen-step-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* ── REPORT ── */
+#report-screen { background: var(--cream); }
+.report-header {
+  background: var(--warm-white);
+  border-bottom: 1px solid var(--border);
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+.report-eyebrow { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6rem; }
+.report-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 0.4rem;
+}
+.report-date { font-size: 13px; color: var(--ink-light); font-style: italic; }
+.report-body { max-width: 740px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+.score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 2rem; }
+.score-card {
+  background: var(--warm-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+}
+.score-dim-name { font-size: 11px; line-height: 1.35; margin-bottom: 6px; }
+.score-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 400; line-height: 1; }
+.score-partners { font-size: 10px; color: var(--ink-light); margin-top: 4px; }
+.report-content { font-size: 14px; line-height: 1.85; color: var(--ink-mid); }
+.report-content h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 2.5rem 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+.report-content h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 1.75rem 0 0.5rem;
+}
+.report-content p { margin-bottom: 1rem; }
+.report-content strong { font-weight: 500; color: var(--ink); }
+.report-content em { font-style: italic; }
+.stream-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--accent);
+  animation: blink 1s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.report-cta {
+  background: var(--ink);
+  color: var(--warm-white);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  text-align: center;
+  margin-top: 2.5rem;
+}
+.cta-eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-light); margin-bottom: 0.75rem; }
+.cta-title { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 300; margin-bottom: 0.75rem; }
+.cta-sub { font-size: 13px; color: rgba(253,252,250,0.72); margin-bottom: 1.75rem; line-height: 1.75; max-width: 480px; margin-left: auto; margin-right: auto; }
+.cta-buttons { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.btn-cta-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 13px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-cta-secondary {
+  background: transparent;
+  color: rgba(253,252,250,0.85);
+  border: 1px solid rgba(253,252,250,0.3);
+  border-radius: 6px;
+  padding: 12px 28px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.error-box {
+  background: var(--coral-pale);
+  border: 1px solid var(--coral);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: 13px;
+  color: var(--coral);
+  margin: 1rem 0;
+  line-height: 1.6;
+}
+
+/* Responsive */
+@media (max-width: 500px) {
+  .a-header { padding: 0.75rem 1rem; }
+  .a-body { padding: 1.5rem 1rem 4rem; }
+  .scale-btn { width: 36px; height: 36px; font-size: 12px; }
+  .report-body { padding: 1.5rem 1rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ LANDING ══════════ -->
+<div id="landing" class="screen active">
+  <p class="eyebrow">A relationship assessment by Lindsay Weston, LMFT · The Harbor</p>
+  <h1 class="landing-title">How well do you <em>really</em> know your relationship?</h1>
+  <p class="landing-sub">A clinically grounded assessment for couples — built on Gottman Method research and Differentiation theory — that reveals the patterns shaping your connection.</p>
+  <div class="divider-line"></div>
+  <div class="meta-row">
+    <div class="meta-item"><div class="meta-num">25</div><div class="meta-label">Questions</div></div>
+    <div class="meta-item"><div class="meta-num">5</div><div class="meta-label">Dimensions</div></div>
+    <div class="meta-item"><div class="meta-num">~8</div><div class="meta-label">Min each</div></div>
+    <div class="meta-item"><div class="meta-num">1</div><div class="meta-label">Shared report</div></div>
+  </div>
+  <button class="btn-primary" onclick="showScreen('who-screen')">Begin your assessment</button>
+  <p class="disclaimer">This assessment is psychoeducational in nature and does not constitute therapy or clinical diagnosis. Results are meant to spark reflection and conversation.</p>
+</div>
+
+<!-- ══════════ WHO SCREEN ══════════ -->
+<div id="who-screen" class="screen">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 2rem;text-align:center;">
+    <p class="eyebrow">Step 1 of 2</p>
+    <h2 class="who-title">Who is filling this out?</h2>
+    <p class="who-sub">Each partner completes the assessment separately. Select your role below.</p>
+    <div class="who-cards" id="who-cards">
+      <div class="who-card" id="card-a" onclick="selectPartner('A')">
+        <div class="who-card-title">Partner A</div>
+        <div class="who-card-sub">First to complete</div>
+      </div>
+      <div class="who-card" id="card-b" onclick="selectPartner('B')">
+        <div class="who-card-title">Partner B</div>
+        <div class="who-card-sub">Second to complete</div>
+      </div>
+    </div>
+    <div class="name-wrap">
+      <label for="name-input">Your first name</label>
+      <input class="name-input" type="text" id="name-input" placeholder="Enter your name" autocomplete="given-name" />
+    </div>
+    <button class="btn-primary" id="start-btn" onclick="startAssessment()">Start my assessment</button>
+  </div>
+</div>
+
+<!-- ══════════ ASSESSMENT ══════════ -->
+<div id="assessment-screen" class="screen">
+  <div class="a-header">
+    <span class="a-header-title" id="partner-label">Your Assessment</span>
+    <div class="prog-wrap">
+      <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-text" id="prog-text">0 of 25</div>
+    </div>
+  </div>
+  <div class="a-body" id="a-body"></div>
+</div>
+
+<!-- ══════════ WAITING ══════════ -->
+<div id="waiting-screen" class="screen">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;">
+    <div class="waiting-icon">✦</div>
+    <h2 class="waiting-title" id="waiting-title">Partner A is done.</h2>
+    <p class="waiting-sub">Now pass the device to your partner — or send them this link — so they can complete their portion independently.</p>
+    <button class="btn-primary" onclick="startPartnerB()">Partner B: begin your assessment</button>
+  </div>
+</div>
+
+<!-- ══════════ GENERATING ══════════ -->
+<div id="generating-screen" class="screen">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;text-align:center;">
+    <h2 class="gen-title">Generating your report…</h2>
+    <p class="gen-sub">Analyzing both partners' responses across all five dimensions.</p>
+    <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    <div class="gen-steps">
+      <div class="gen-step done" id="gstep1"><div class="gen-step-dot"></div>Both assessments received</div>
+      <div class="gen-step" id="gstep2"><div class="gen-step-dot"></div>Comparing response patterns</div>
+      <div class="gen-step" id="gstep3"><div class="gen-step-dot"></div>Identifying strengths &amp; growth edges</div>
+      <div class="gen-step" id="gstep4"><div class="gen-step-dot"></div>Writing your personalized report</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REPORT ══════════ -->
+<div id="report-screen" class="screen">
+  <div class="report-header">
+    <p class="report-eyebrow">Your Relationship Health Report · The Harbor</p>
+    <h1 class="report-title" id="report-title">Your Relationship Profile</h1>
+    <p class="report-date" id="report-date"></p>
+  </div>
+  <div class="report-body">
+    <div class="score-grid" id="score-grid"></div>
+    <div class="report-content" id="report-content"></div>
+    <div class="report-cta">
+      <p class="cta-eyebrow">Your next step</p>
+      <h3 class="cta-title">Ready to go deeper?</h3>
+      <p class="cta-sub">This report is your starting point. Book a couples session with Lindsay and bring your report — it makes for one of the most focused, productive first sessions you can have. Or get on the waitlist for the upcoming online course.</p>
+      <div class="cta-buttons">
+        <a class="btn-cta-primary" href="YOUR_BOOKING_LINK_HERE" target="_blank">Book a Session with Lindsay</a>
+        <a class="btn-cta-secondary" href="YOUR_WAITLIST_LINK_HERE" target="_blank">Join the Course Waitlist</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+var QUESTIONS = [
+  {dim:1,dn:"Friendship & Fondness",dc:"#4A6B8B",dp:"#E4EDF5",tag:"love maps",text:"I feel like my partner genuinely knows what's going on in my inner world right now — my worries, hopes, and day-to-day stressors.",lo:"Not at all",hi:"Completely"},
+  {dim:1,dn:"Friendship & Fondness",dc:"#4A6B8B",dp:"#E4EDF5",tag:"admiration",text:"I regularly notice and express genuine appreciation for who my partner is — not just what they do.",lo:"Rarely",hi:"Consistently"},
+  {dim:1,dn:"Friendship & Fondness",dc:"#4A6B8B",dp:"#E4EDF5",tag:"turning toward",text:"When my partner reaches out for connection — even in small ways (a comment, a look, a touch) — I typically notice and respond.",lo:"Rarely",hi:"Almost always",fq:"Describe a recent moment when you felt your partner really turned toward you."},
+  {dim:1,dn:"Friendship & Fondness",dc:"#4A6B8B",dp:"#E4EDF5",tag:"positive sentiment",text:"When I think about our relationship overall, my first feeling is one of warmth and goodwill — even when things are hard.",lo:"Not true",hi:"Very true"},
+  {dim:1,dn:"Friendship & Fondness",dc:"#4A6B8B",dp:"#E4EDF5",tag:"love maps",text:"I could accurately name my partner's current biggest source of stress, their most important personal goal, and something they're proud of right now.",lo:"Not confident",hi:"Very confident"},
+  {dim:2,dn:"Conflict Patterns",dc:"#C4614A",dp:"#FAE8E4",tag:"Four Horsemen",text:"During disagreements, I notice myself attacking my partner's character rather than addressing the specific issue.",lo:"Never",hi:"Often"},
+  {dim:2,dn:"Conflict Patterns",dc:"#C4614A",dp:"#FAE8E4",tag:"Four Horsemen",text:"When conflict gets intense, I tend to shut down emotionally or physically withdraw rather than stay engaged.",lo:"Never",hi:"Often"},
+  {dim:2,dn:"Conflict Patterns",dc:"#C4614A",dp:"#FAE8E4",tag:"repair",text:"After a conflict, we are able to repair — come back together, acknowledge what happened, and move forward without it lingering.",lo:"Rarely",hi:"Consistently",fq:"What does repair typically look like in your relationship?"},
+  {dim:2,dn:"Conflict Patterns",dc:"#C4614A",dp:"#FAE8E4",tag:"gridlock",text:"There are certain recurring arguments in our relationship that feel completely stuck — we keep having the same fight without any real movement.",lo:"Not true",hi:"Very true",fq:"Briefly describe the topic or theme of your most recurring stuck conflict."},
+  {dim:2,dn:"Conflict Patterns",dc:"#C4614A",dp:"#FAE8E4",tag:"flooding",text:"During difficult conversations, I can feel my body becoming overwhelmed — heart racing, difficulty thinking clearly — to the point where productive conversation becomes impossible.",lo:"Rarely",hi:"Frequently"},
+  {dim:3,dn:"Self-Differentiation",dc:"#6B4A8B",dp:"#EDE4F5",tag:"solid self",text:"I have a clear sense of my own values, beliefs, and identity that I can hold onto even when my partner disagrees or disapproves.",lo:"Not true",hi:"Very true"},
+  {dim:3,dn:"Self-Differentiation",dc:"#6B4A8B",dp:"#EDE4F5",tag:"fusion",text:"I find myself changing my opinions, feelings, or behavior based on what I think my partner needs or expects — even when it doesn't feel authentic to me.",lo:"Rarely",hi:"Often",fq:"Describe a situation where you held your ground as yourself even though it created tension with your partner."},
+  {dim:3,dn:"Self-Differentiation",dc:"#6B4A8B",dp:"#EDE4F5",tag:"anxiety tolerance",text:"I can tolerate the discomfort of my partner being upset with me without needing to immediately fix it, explain myself, or withdraw.",lo:"Very difficult",hi:"Manageable"},
+  {dim:3,dn:"Self-Differentiation",dc:"#6B4A8B",dp:"#EDE4F5",tag:"family of origin",text:"I can see how patterns from my family of origin — the way emotions were handled, conflict was managed, or closeness was navigated — show up in my relationship today.",lo:"Not at all",hi:"Clearly",fq:"Name one pattern from your family of origin you can see replaying in your relationship now."},
+  {dim:3,dn:"Self-Differentiation",dc:"#6B4A8B",dp:"#EDE4F5",tag:"togetherness force",text:"I feel free to pursue my own interests, friendships, and growth — even when it means time or energy away from my partner.",lo:"Not free",hi:"Very free"},
+  {dim:4,dn:"Desire & Intimacy",dc:"#4A7B6F",dp:"#DFF0EB",tag:"desire",text:"My desire for closeness and intimacy with my partner comes from a genuine wanting — not primarily from anxiety, loneliness, or fear of disconnection.",lo:"Mostly anxiety",hi:"Genuine wanting"},
+  {dim:4,dn:"Desire & Intimacy",dc:"#4A7B6F",dp:"#DFF0EB",tag:"vulnerability",text:"I am able to be truly known by my partner — including the parts of myself I feel less certain or proud of — without needing them to validate or reassure me.",lo:"Very difficult",hi:"Fairly comfortable",fq:"Is there a part of yourself you find hard to let your partner fully see? You don't have to name it — just notice if one comes to mind."},
+  {dim:4,dn:"Desire & Intimacy",dc:"#4A7B6F",dp:"#DFF0EB",tag:"other-validated",text:"My sense of feeling good about myself in this relationship depends heavily on my partner's approval, mood, or responsiveness.",lo:"Not at all",hi:"Very much so"},
+  {dim:4,dn:"Desire & Intimacy",dc:"#4A7B6F",dp:"#DFF0EB",tag:"full presence",text:"Our intimacy and closeness feels like a space where I can show up as my full self — rather than performing or going through the motions.",lo:"Rarely",hi:"Usually"},
+  {dim:4,dn:"Desire & Intimacy",dc:"#4A7B6F",dp:"#DFF0EB",tag:"growth",text:"I see my relationship as a place where I am invited to grow into a better, more fully realized version of myself — not just a place to feel safe and comfortable.",lo:"Not really",hi:"Absolutely"},
+  {dim:5,dn:"Shared Meaning & Vision",dc:"#8B7A2E",dp:"#F5F0DC",tag:"rituals",text:"We have rituals and routines that feel genuinely meaningful to both of us — ways we mark transitions, celebrate, or simply connect regularly.",lo:"Not really",hi:"Definitely"},
+  {dim:5,dn:"Shared Meaning & Vision",dc:"#8B7A2E",dp:"#F5F0DC",tag:"shared values",text:"My partner and I have a shared sense of what matters most — our values, priorities, and what we want our life together to be about.",lo:"Very misaligned",hi:"Very aligned",fq:"Name one value or life priority that feels most central to who you are as a person."},
+  {dim:5,dn:"Shared Meaning & Vision",dc:"#8B7A2E",dp:"#F5F0DC",tag:"life dreams",text:"I feel like my partner genuinely knows and supports my personal dreams and life aspirations — not just our shared goals as a couple.",lo:"Not at all",hi:"Completely"},
+  {dim:5,dn:"Shared Meaning & Vision",dc:"#8B7A2E",dp:"#F5F0DC",tag:"intergenerational",text:"My partner and I have talked openly about how we want to do things differently from our families of origin — and we have some shared vision for that.",lo:"Not at all",hi:"Very much"},
+  {dim:5,dn:"Shared Meaning & Vision",dc:"#8B7A2E",dp:"#F5F0DC",tag:"shared narrative",text:"When I tell the story of our relationship — how we met, what we've been through, where we're headed — it's a story I feel proud of and connected to.",lo:"Not really",hi:"Absolutely",fq:"In 2–3 sentences, describe what you hope your relationship looks and feels like 5 years from now."}
+];
+
+// ── STATE ─────────────────────────────────────────────────
+var state = {
+  partner: null,
+  name: '',
+  names: {A:'', B:''},
+  responses: {A:{}, B:{}},
+  scores: {A:{}, B:{}}
+};
+
+// ── HELPERS ───────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function selectPartner(p) {
+  state.partner = p;
+  document.querySelectorAll('.who-card').forEach(function(c){ c.classList.remove('selected'); });
+  document.getElementById('card-' + p.toLowerCase()).classList.add('selected');
+}
+
+function startPartnerB() {
+  document.getElementById('card-a').style.display = 'none';
+  state.partner = null;
+  document.getElementById('name-input').value = '';
+  showScreen('who-screen');
+}
+
+function startAssessment() {
+  var nm = document.getElementById('name-input').value.trim();
+  if (!state.partner) { alert('Please select Partner A or Partner B.'); return; }
+  if (!nm) { alert('Please enter your name.'); return; }
+  state.name = nm;
+  state.names[state.partner] = nm;
+  state.responses[state.partner] = {};
+  document.getElementById('partner-label').textContent = nm + '\u2019s Assessment';
+  renderAssessment();
+  showScreen('assessment-screen');
+}
+
+// ── RENDER ASSESSMENT ─────────────────────────────────────
+function renderAssessment() {
+  var body = document.getElementById('a-body');
+  body.innerHTML = '';
+  var currentDim = null;
+  var dimSection = null;
+
+  QUESTIONS.forEach(function(q, i) {
+    if (q.dim !== currentDim) {
+      currentDim = q.dim;
+      dimSection = document.createElement('div');
+      dimSection.className = 'dim-section';
+
+      var lbl = document.createElement('div');
+      lbl.className = 'dim-label';
+      lbl.style.cssText = 'background:' + q.dp + ';color:' + q.dc;
+      lbl.textContent = 'Dimension ' + q.dim + ' \u2014 ' + q.dn;
+      dimSection.appendChild(lbl);
+      body.appendChild(dimSection);
+    }
+
+    var card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qcard-' + i;
+
+    // Meta line
+    var meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.textContent = 'Q' + (i+1) + '  \u00B7  ' + q.tag;
+    card.appendChild(meta);
+
+    // Question text
+    var qtext = document.createElement('div');
+    qtext.className = 'q-text';
+    qtext.textContent = q.text;
+    card.appendChild(qtext);
+
+    // Scale
+    var scaleWrap = document.createElement('div');
+    scaleWrap.className = 'scale-container';
+
+    var btnsRow = document.createElement('div');
+    btnsRow.className = 'scale-btns';
+
+    [1,2,3,4,5].forEach(function(n) {
+      var btn = document.createElement('button');
+      btn.className = 'scale-btn';
+      btn.id = 'sb-' + i + '-' + n;
+      btn.textContent = n;
+      btn.setAttribute('type', 'button');
+      btn.setAttribute('data-q', i);
+      btn.setAttribute('data-v', n);
+      // Use addEventListener for reliable click handling
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        handleScaleClick(parseInt(this.getAttribute('data-q')), parseInt(this.getAttribute('data-v')));
+      });
+      btnsRow.appendChild(btn);
+    });
+
+    scaleWrap.appendChild(btnsRow);
+
+    var ends = document.createElement('div');
+    ends.className = 'scale-ends';
+    ends.innerHTML = '<span>' + q.lo + '</span><span>' + q.hi + '</span>';
+    scaleWrap.appendChild(ends);
+    card.appendChild(scaleWrap);
+
+    // Follow-up
+    if (q.fq) {
+      var fwrap = document.createElement('div');
+      fwrap.className = 'followup-wrap';
+      var flbl = document.createElement('div');
+      flbl.className = 'followup-label';
+      flbl.textContent = q.fq;
+      var fta = document.createElement('textarea');
+      fta.className = 'followup-ta';
+      fta.id = 'fta-' + i;
+      fta.rows = 2;
+      fta.placeholder = 'A few sentences is perfect\u2026';
+      fwrap.appendChild(flbl);
+      fwrap.appendChild(fta);
+      card.appendChild(fwrap);
+    }
+
+    dimSection.appendChild(card);
+  });
+
+  // Submit button
+  var sub = document.createElement('div');
+  sub.className = 'submit-wrap';
+  sub.innerHTML = '<p class="submit-note">Please answer all 25 questions before submitting.</p>';
+  var subBtn = document.createElement('button');
+  subBtn.className = 'btn-primary';
+  subBtn.setAttribute('type', 'button');
+  subBtn.textContent = 'Submit my responses';
+  subBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    submitAssessment();
+  });
+  sub.appendChild(subBtn);
+  body.appendChild(sub);
+}
+
+// ── SCALE CLICK HANDLER ───────────────────────────────────
+function handleScaleClick(qIndex, val) {
+  // Clear all buttons for this question
+  [1,2,3,4,5].forEach(function(n) {
+    var btn = document.getElementById('sb-' + qIndex + '-' + n);
+    if (btn) btn.classList.remove('selected');
+  });
+  // Select clicked button
+  var selected = document.getElementById('sb-' + qIndex + '-' + val);
+  if (selected) selected.classList.add('selected');
+
+  // Store response
+  if (!state.responses[state.partner][qIndex]) {
+    state.responses[state.partner][qIndex] = {};
+  }
+  state.responses[state.partner][qIndex].scale = val;
+
+  // Mark card answered
+  var card = document.getElementById('qcard-' + qIndex);
+  if (card) card.classList.add('answered');
+
+  updateProgress();
+}
+
+function updateProgress() {
+  var answered = Object.keys(state.responses[state.partner]).length;
+  var pct = Math.round((answered / 25) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = answered + ' of 25';
+}
+
+// ── SUBMIT ────────────────────────────────────────────────
+function submitAssessment() {
+  var answered = Object.keys(state.responses[state.partner]).length;
+  if (answered < 25) {
+    alert('Please answer all 25 questions. You\'ve answered ' + answered + ' so far.');
+    return;
+  }
+  // Collect follow-up texts
+  QUESTIONS.forEach(function(q, i) {
+    if (q.fq) {
+      var ta = document.getElementById('fta-' + i);
+      if (ta && state.responses[state.partner][i]) {
+        state.responses[state.partner][i].followup = ta.value;
+      }
+    }
+  });
+  // Compute dimension scores
+  for (var d = 1; d <= 5; d++) {
+    var qs = QUESTIONS.map(function(q,i){ return {q:q,i:i}; }).filter(function(x){ return x.q.dim === d; });
+    var vals = qs.map(function(x){ return (state.responses[state.partner][x.i] && state.responses[state.partner][x.i].scale) || 3; });
+    var avg = vals.reduce(function(a,b){ return a+b; }, 0) / vals.length;
+    state.scores[state.partner][d] = Math.round(avg * 10) / 10;
+  }
+
+  if (state.partner === 'A') {
+    document.getElementById('waiting-title').textContent = state.names.A + ' is done!';
+    showScreen('waiting-screen');
+  } else {
+    generateReport();
+  }
+}
+
+// ── GENERATE REPORT ───────────────────────────────────────
+async function generateReport() {
+  showScreen('generating-screen');
+  setTimeout(function(){ document.getElementById('gstep2').classList.add('done'); }, 1200);
+  setTimeout(function(){ document.getElementById('gstep3').classList.add('done'); }, 2400);
+  setTimeout(function(){ document.getElementById('gstep4').classList.add('done'); }, 3600);
+
+  function formatResponses(p) {
+    return QUESTIONS.map(function(q, i) {
+      var r = state.responses[p][i] || {};
+      var fText = r.followup ? ' Open response: "' + r.followup + '"' : '';
+      return 'Q' + (i+1) + ' [' + q.dn + ' / ' + q.tag + ']: ' + (r.scale || '?') + '/5 (1="' + q.lo + '", 5="' + q.hi + '").' + fText;
+    }).join('\n');
+  }
+
+  var dimNames = ['Friendship & Fondness','Conflict Patterns','Self-Differentiation','Desire & Intimacy','Shared Meaning & Vision'];
+  var scoresText = dimNames.map(function(n, i) {
+    return n + ': ' + state.names.A + '=' + (state.scores.A[i+1]||'?') + ', ' + state.names.B + '=' + (state.scores.B[i+1]||'?');
+  }).join('\n');
+
+  var prompt = 'You are a warm, insightful couples therapist named Lindsay Weston, LMFT, writing a personalized relationship health report. Your clinical approach is grounded in Gottman Method research and Differentiation theory (Schnarch, Finlayson-Fife, Bowen). Your voice is conversational, warm, and relatable — not clinical or cold.\n\nWrite a report for ' + state.names.A + ' and ' + state.names.B + ' based on their assessment responses.\n\nPARTNER A (' + state.names.A + ') RESPONSES:\n' + formatResponses('A') + '\n\nPARTNER B (' + state.names.B + ') RESPONSES:\n' + formatResponses('B') + '\n\nDIMENSION SCORES (out of 5):\n' + scoresText + '\n\nWrite the report using this structure (use ## for main sections, ### for subsections, **bold** for emphasis):\n\n## Your Relationship\'s Greatest Strength\nOne warm, specific paragraph about what is genuinely working between them, grounded in their highest-scoring patterns.\n\n## The Five Dimensions\n\n### Friendship & Fondness\n2-3 paragraphs. Compare both partners\' responses. Name what\'s working. Identify any gap in their perceptions. Give one concrete exercise to try this week.\n\n### Conflict Patterns\n2-3 paragraphs. Be honest but compassionate. Reference specific patterns you see (flooding, gridlock topics, repair). One exercise.\n\n### Self-Differentiation\n2-3 paragraphs. Explain this concept warmly as many couples won\'t know it. Speak to solid self, fusion tendencies, anxiety tolerance. One exercise.\n\n### Desire & Intimacy\n2-3 paragraphs. Draw on Finlayson-Fife\'s framework. Be sensitive. One exercise.\n\n### Shared Meaning & Vision\n2-3 paragraphs. Reference their open-ended answers. One exercise.\n\n## The One Pattern Most Worth Your Attention\nOne honest, compassionate paragraph naming the single most important growth area you see across all five dimensions.\n\n## A Note from Lindsay\n2-3 warm, personal sentences as their therapist. End with a gentle invitation to book a session or join the course waitlist.\n\nTone: conversational, warm, relatable, honest. Write like a gifted therapist who genuinely cares. Be specific to their actual answers — not generic.';
+
+  try {
+    var response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        stream: true,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    // Set up report screen
+    showScreen('report-screen');
+    document.getElementById('report-title').textContent = state.names.A + ' & ' + state.names.B;
+    document.getElementById('report-date').textContent = 'Completed ' + new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+
+    // Score grid
+    var dimColors = ['#4A6B8B','#C4614A','#6B4A8B','#4A7B6F','#8B7A2E'];
+    var grid = document.getElementById('score-grid');
+    grid.innerHTML = dimNames.map(function(n, i) {
+      var sa = state.scores.A[i+1] || 0;
+      var sb = state.scores.B[i+1] || 0;
+      var avg = Math.round(((sa+sb)/2)*10)/10;
+      return '<div class="score-card"><div class="score-dim-name" style="color:' + dimColors[i] + '">' + n + '</div><div class="score-val" style="color:' + dimColors[i] + '">' + avg + '</div><div class="score-partners">' + state.names.A + ': ' + sa + ' · ' + state.names.B + ': ' + sb + '</div></div>';
+    }).join('');
+
+    // Stream report
+    var contentEl = document.getElementById('report-content');
+    contentEl.innerHTML = '<span class="stream-cursor"></span>';
+    var fullText = '';
+
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var reading = true;
+
+    while (reading) {
+      var result = await reader.read();
+      if (result.done) { reading = false; break; }
+      var chunk = decoder.decode(result.value);
+      var lines = chunk.split('\n');
+      for (var li = 0; li < lines.length; li++) {
+        var line = lines[li];
+        if (line.indexOf('data: ') === 0) {
+          var data = line.slice(6).trim();
+          if (data === '[DONE]') { reading = false; break; }
+          try {
+            var parsed = JSON.parse(data);
+            if (parsed.type === 'content_block_delta' && parsed.delta && parsed.delta.text) {
+              fullText += parsed.delta.text;
+              contentEl.innerHTML = renderMarkdown(fullText) + '<span class="stream-cursor"></span>';
+            }
+          } catch(e) {}
+        }
+      }
+    }
+    contentEl.innerHTML = renderMarkdown(fullText);
+
+  } catch(err) {
+    showScreen('report-screen');
+    document.getElementById('report-title').textContent = state.names.A + ' & ' + state.names.B;
+    document.getElementById('report-content').innerHTML = '<div class="error-box"><strong>Error generating report.</strong><br>Please check your connection and try again.<br><small>' + err.message + '</small></div>';
+  }
+}
+
+// ── MARKDOWN RENDERER ─────────────────────────────────────
+function renderMarkdown(text) {
+  return text
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\n\n+/g, '</p><p>')
+    .replace(/([^>])\n/g, '$1 ')
+    .replace(/^([^<].+)$/gm, '<p>$1</p>')
+    .replace(/<p><\/p>/g, '')
+    .replace(/<p>(<h[23]>)/g, '$1')
+    .replace(/(<\/h[23]>)<\/p>/g, '$1');
+}
+</script>
+</body>
+</html>
